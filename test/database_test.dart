@@ -3,11 +3,15 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studypro/data/database.dart';
 
-AppDb memDb() => AppDb(NativeDatabase.memory());
-DateTime today() {
-  final n = DateTime.now();
-  return DateTime(n.year, n.month, n.day);
-}
+
+AppDb memDb() => AppDb(
+  NativeDatabase.memory(
+    setup: (database) {
+      database.execute('PRAGMA foreign_keys = ON');
+    },
+  ),
+);
+
 
 void main() {
   late AppDb db;
