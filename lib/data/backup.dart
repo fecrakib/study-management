@@ -13,7 +13,14 @@ Future<File> createBackup(AppDb db, {bool persistent = false}) async {
   final dbf = File('${docs.path}/studypro.sqlite');
   if (!dbf.existsSync()) throw 'Database file not found';
   final ts = DateTime.now().toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
-  final dir = persistent ? Directory('${docs.path}/backups')..createSync(recursive: true) : await getTemporaryDirectory();
+late final Directory dir;
+
+if (persistent) {
+  dir = Directory('${docs.path}/backups');
+  await dir.create(recursive: true);
+} else {
+  dir = await getTemporaryDirectory();
+}
   final out = File('${dir.path}/${persistent ? 'pre_restore' : 'StudyPro_backup'}_$ts.zip');
   final meta = File('${(await getTemporaryDirectory()).path}/meta.json')..writeAsStringSync(jsonEncode({'app': 'studypro', 'schema': db.schemaVersion, 'created': ts}));
   final enc = ZipFileEncoder()..create(out.path);
